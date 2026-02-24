@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaféBliss - DFD Diagrams</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f1ea;
+            color: #4a3b32;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #6f4e37;
+            margin-bottom: 10px;
+        }
+
+        .diagram-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 1200px;
+            overflow-x: auto;
+        }
+
+        h2 {
+            border-bottom: 2px solid #d4c4b7;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>CaféBliss System - Data Flow Diagrams</h1>
+    <p>Generated based on project specifications.</p>
+
+    <div class="diagram-container">
+        <h2>DFD Level 0 – Context Diagram</h2>
+        <div class="mermaid">
+            graph LR
+            %% Entities
+            C[Customer]
+            M[Manager]
+
+            %% System
+            S((CaféBliss System))
+
+            %% Styling
+            classDef entity fill:#e1dcd5,stroke:#6f4e37,stroke-width:2px;
+            classDef process fill:#6f4e37,stroke:#333,stroke-width:2px,color:white;
+            class C,M entity;
+            class S process;
+
+            %% Customer Flows
+            C -->|Registration Details| S
+            C -->|Login Credentials| S
+            C -->|Menu Request| S
+            C -->|Cart Details| S
+            C -->|Order Request| S
+            C -->|Payment Confirmation| S
+            C -->|Review Details| S
+
+            S -->|Authentication Status| C
+            S -->|Menu Information| C
+            S -->|Cart Summary| C
+            S -->|Order Confirmation| C
+            S -->|Payment Status| C
+            S -->|Review Submission Acknowledgement| C
+
+            %% Manager Flows
+            M -->|Admin Login Credentials| S
+            M -->|Order Monitoring Request| S
+            M -->|Sales Analytics Request| S
+
+            S -->|Authentication Status| M
+            S -->|Order Details| M
+            S -->|Sales Reports| M
+            S -->|Analytics Summary| M
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <h2>DFD Level 1 – Detailed Diagram</h2>
+        <div class="mermaid">
+            graph TD
+            %% Entities
+            C[Customer]
+            M[Manager]
+
+            %% Processes
+            P1((1. User Authentication Process))
+            P2((2. Menu Management Process))
+            P3((3. Cart & Order Processing))
+            P4((4. Payment Processing Module))
+            P5((5. Review Management Process))
+            P6((6. Admin Analytics Process))
+
+            %% Data Stores
+            DB1[(User Database)]
+            DB2[(Menu Database)]
+            DB3[(Order Database)]
+            DB4[(Review Database)]
+
+            %% Styling
+            classDef entity fill:#e1dcd5,stroke:#6f4e37,stroke-width:2px;
+            classDef process fill:#fff,stroke:#6f4e37,stroke-width:2px;
+            classDef store fill:#d4c4b7,stroke:#333,stroke-width:1px;
+
+            class C,M entity;
+            class P1,P2,P3,P4,P5,P6 process;
+            class DB1,DB2,DB3,DB4 store;
+
+            %% 1. User Authentication
+            subgraph Auth [1. User Authentication]
+            direction TB
+            C -->|Login Credentials/Reg Info| P1
+            M -->|Login Credentials| P1
+            P1 <-->|Store/Retrieve User Data| DB1
+                P1 -->|Login Status| C
+                P1 -->|Login Status| M
+                end
+
+                %% 2. Menu Management
+                subgraph Menu [2. Menu Management]
+                direction TB
+                C -->|Menu Request| P2
+                P2 <-->|Fetch/Return Menu Items| DB2
+                    P2 -->|Menu Information| C
+                    end
+
+                    %% 3. Cart & Order
+                    subgraph Order [3. Cart & Order Processing]
+                    direction TB
+                    C -->|Selected Items/Qty| P3
+                    P3 <-->|Store/Ref Order Details| DB3
+                        P3 -->|Order Summary| C
+                        end
+
+                        %% 4. Payment
+                        subgraph Payment [4. Payment Processing]
+                        direction TB
+                        C -->|Payment Details| P4
+                        P4 <-->|Update Status/Confirm Data| DB3
+                            P4 -->|Payment Status| C
+                            end
+
+                            %% 5. Reviews
+                            subgraph Review [5. Review Management]
+                            direction TB
+                            C -->|Rating & Comments| P5
+                            P5 <-->|Store/Confirm Review| DB4
+                                P5 -->|Review Acknowledgement| C
+                                end
+
+                                %% 6. Analytics
+                                subgraph Admin [6. Admin Analytics]
+                                direction TB
+                                M -->|Analytics Request| P6
+                                P6 <-->|Retrieve Order Stats| DB3
+                                    P6 -->|Analytics Report| M
+                                    end
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</body>
+
+</html>

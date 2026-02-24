@@ -1,0 +1,23 @@
+{
+  "name": "cafebliss-cafe-ordering-app",
+  "version": "1.0.0",
+  "description": "CaféBliss - A modern cafe ordering website with customer and manager features",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "cafe",
+    "ordering",
+    "nodejs",
+    "express"
+  ],
+  "author": "Dharu27",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "sqlite3": "^5.0.2"
+  }
+}

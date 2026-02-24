@@ -12,6 +12,9 @@ const KEYS = {
     LAST_ORDER: 'cafebliss_last_order'
 };
 
+// Handle file protocol (for local testing without server host)
+const API_BASE_URL = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
 // ===== UTILITY FUNCTIONS =====
 function getFromStorage(key, defaultValue = null) {
     const data = localStorage.getItem(key);
@@ -64,39 +67,35 @@ function initDemoUser() {
 }
 
 // ===== AUTH FUNCTIONS =====
-function registerUser(name, email, password) {
-    const users = getFromStorage(KEYS.USERS, []);
-
-    if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
-        return { success: false, message: 'Email already registered' };
+// ===== AUTH FUNCTIONS (FULL STACK) =====
+async function registerUser(name, email, password) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password })
+        });
+        return await response.json();
+    } catch (error) {
+        return { success: false, message: 'Server connection failed' };
     }
-
-    const newUser = {
-        id: 'user_' + Date.now(),
-        name: name,
-        email: email.toLowerCase(),
-        password: simpleHash(password)
-    };
-
-    users.push(newUser);
-    saveToStorage(KEYS.USERS, users);
-
-    return { success: true, message: 'Registration successful' };
 }
 
-function loginUser(email, password) {
-    const users = getFromStorage(KEYS.USERS, []);
-    const user = users.find(u =>
-        u.email.toLowerCase() === email.toLowerCase() &&
-        u.password === simpleHash(password)
-    );
-
-    if (user) {
-        saveToStorage(KEYS.CURRENT_USER, { id: user.id, name: user.name, email: user.email });
-        return { success: true };
+async function loginUser(email, password) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const result = await response.json();
+        if (result.success) {
+            saveToStorage(KEYS.CURRENT_USER, result.user);
+        }
+        return result;
+    } catch (error) {
+        return { success: false, message: 'Server connection failed' };
     }
-
-    return { success: false, message: 'Invalid email or password' };
 }
 
 function logout() {
@@ -136,19 +135,21 @@ function togglePassword(inputId) {
 }
 
 // ===== MANAGER AUTH FUNCTIONS =====
-function loginManager(email, password) {
-    // Check against demo manager
-    if (email.toLowerCase() === DEMO_MANAGER.email.toLowerCase() &&
-        password === DEMO_MANAGER.password) {
-        saveToStorage('cafebliss_manager', {
-            id: DEMO_MANAGER.id,
-            name: DEMO_MANAGER.name,
-            email: DEMO_MANAGER.email,
-            isManager: true
+async function loginManager(email, password) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/manager-login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
         });
-        return { success: true };
+        const result = await response.json();
+        if (result.success) {
+            saveToStorage('cafebliss_manager', result.user);
+        }
+        return result;
+    } catch (error) {
+        return { success: false, message: 'Server connection failed' };
     }
-    return { success: false, message: 'Invalid manager credentials' };
 }
 
 function isManagerLoggedIn() {
@@ -240,32 +241,46 @@ function clearCart() {
     updateCartCount();
 }
 
-// ===== MENU FUNCTIONS =====
-function loadMenu(category = 'all') {
+// ===== MENU FUNCTIONS (FULL STACK) =====
+async function loadMenu(category = 'all') {
     const grid = document.getElementById('menuGrid');
     if (!grid) return;
 
-    const items = category === 'all'
-        ? MENU_ITEMS
-        : MENU_ITEMS.filter(i => i.category === category);
+    // Show loading state
+    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem; opacity: 0.6;"><h3>Brewing your menu...</h3></div>';
 
-    grid.innerHTML = items.map(item => `
-        <div class="menu-card" data-category="${item.category}">
-            <div class="menu-card-image">
-                <img src="${item.image}" alt="${item.name}" loading="lazy">
-            </div>
-            <div class="menu-card-content">
-                <span class="menu-card-category">${item.category}</span>
-                <h3 class="menu-card-title">${item.name}</h3>
-                <p class="menu-card-description">${item.description}</p>
-                <div class="menu-card-footer">
-                    <span class="menu-card-price">₹${item.price}</span>
-                    <button class="add-to-cart-btn" data-item-id="${item.id}" onclick="addToCart(${item.id})">+</button>
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/menu`);
+        const data = await response.json();
+
+        const items = category === 'all'
+            ? data.menu
+            : data.menu.filter(i => i.category === category);
+
+        if (items.length === 0) {
+            grid.innerHTML = '<p class="error-msg">No items found.</p>';
+            return;
+        }
+
+        grid.innerHTML = items.map(item => `
+            <div class="menu-card" data-category="${item.category}">
+                <div class="menu-card-image">
+                    <img src="${item.image}" alt="${item.name}" loading="lazy">
+                </div>
+                <div class="menu-card-content">
+                    <span class="menu-card-category">${item.category}</span>
+                    <h3 class="menu-card-title">${item.name}</h3>
+                    <p class="menu-card-description">${item.description}</p>
+                    <div class="menu-card-footer">
+                        <span class="menu-card-price">₹${item.price}</span>
+                        <button class="add-to-cart-btn" data-item-id="${item.id}" onclick="addToCart(${item.id})">+</button>
+                    </div>
                 </div>
             </div>
-        </div>
-    `).join('');
-
+        `).join('');
+    } catch (error) {
+        grid.innerHTML = '<p class="error-msg">Failed to load menu. Check server connection.</p>';
+    }
     // Category filter buttons
     document.querySelectorAll('.category-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -414,7 +429,7 @@ function initPaymentForm() {
     }
 }
 
-function processPayment() {
+async function processPayment() {
     const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
     const expiry = document.getElementById('expiry').value;
     const cvv = document.getElementById('cvv').value;
@@ -422,56 +437,48 @@ function processPayment() {
     const btn = document.getElementById('payBtn');
 
     // Validation
-    if (cardNumber.length !== 16) {
-        errorEl.textContent = 'Please enter a valid 16-digit card number';
-        return;
-    }
-
-    if (!/^\d{2}\/\d{2}$/.test(expiry)) {
-        errorEl.textContent = 'Please enter a valid expiry date (MM/YY)';
-        return;
-    }
-
-    if (cvv.length !== 3) {
-        errorEl.textContent = 'Please enter a valid 3-digit CVV';
+    if (cardNumber.length !== 16 || !/^\d{2}\/\d{2}$/.test(expiry) || cvv.length !== 3) {
+        errorEl.textContent = 'Please enter valid payment details';
         return;
     }
 
     errorEl.textContent = '';
     btn.classList.add('loading');
+    btn.disabled = true;
 
-    // Simulate payment processing
-    setTimeout(() => {
-        btn.classList.remove('loading');
-
-        // Save order
+    try {
         const cart = getCart();
         const { total } = getCartTotal();
         const user = getCurrentUser();
-        const orderId = generateId();
 
-        const order = {
-            orderId,
-            userId: user.id,
-            userName: user.name,
-            items: cart,
-            totalAmount: total,
-            paymentStatus: 'Success',
-            orderDate: new Date().toISOString()
-        };
+        const response = await fetch(`${API_BASE_URL}/api/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                userId: user.id,
+                userName: user.name,
+                items: cart,
+                totalAmount: total
+            })
+        });
 
-        const orders = getFromStorage(KEYS.ORDERS, []);
-        orders.push(order);
-        saveToStorage(KEYS.ORDERS, orders);
-        saveToStorage(KEYS.LAST_ORDER, order);
+        const result = await response.json();
 
-        // Clear cart
-        clearCart();
-
-        // Show success modal
-        document.getElementById('orderId').textContent = orderId;
-        document.getElementById('successModal').classList.add('active');
-    }, 2000);
+        if (result.success) {
+            saveToStorage(KEYS.LAST_ORDER, result.order);
+            clearCart();
+            // Show success modal
+            document.getElementById('orderId').textContent = result.order.orderId;
+            document.getElementById('successModal').classList.add('active');
+        } else {
+            errorEl.textContent = result.message || 'Order failed';
+        }
+    } catch (error) {
+        errorEl.textContent = 'Server unavailable. Please check your connection.';
+    } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+    }
 }
 
 // ===== ORDER FUNCTIONS =====
@@ -480,22 +487,26 @@ function getLastOrder() {
 }
 
 // ===== REVIEW FUNCTIONS =====
-function loadReviews() {
+async function loadReviews() {
     const grid = document.getElementById('reviewsGrid');
     if (!grid) return;
 
-    const reviews = getFromStorage(KEYS.REVIEWS, []);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/reviews`);
+        const data = await response.json();
+        const reviews = data.reviews;
 
-    grid.innerHTML = reviews.map(review => `
-        <div class="review-item">
-            <div class="review-item-header">
-                <span class="review-item-user">${review.userName}</span>
-                <span class="review-item-stars">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</span>
+        grid.innerHTML = reviews.map(review => `
+            <div class="review-item">
+                <div class="review-item-header">
+                    <span class="review-item-user">${review.userName}</span>
+                    <span class="review-item-stars">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</span>
+                </div>
+                <p class="review-item-text">${review.text}</p>
+                <span class="review-item-date">${new Date(review.date).toLocaleDateString()}</span>
             </div>
-            <p class="review-item-text">${review.text}</p>
-            <span class="review-item-date">${new Date(review.date).toLocaleDateString()}</span>
-        </div>
-    `).join('');
+        `).join('');
+    } catch (error) { }
 }
 
 function initReviewForm() {
@@ -518,7 +529,7 @@ function initReviewForm() {
     }
 }
 
-function submitReview() {
+async function submitReview() {
     const ratingInput = document.querySelector('.star-rating input:checked');
     const reviewText = document.getElementById('reviewText').value;
     const errorEl = document.getElementById('formError');
@@ -532,25 +543,27 @@ function submitReview() {
     const user = getCurrentUser();
     const lastOrder = getLastOrder();
 
-    const review = {
-        id: Date.now(),
-        userId: user.id,
-        userName: user.name,
-        orderId: lastOrder.orderId,
-        rating,
-        text: reviewText || 'No comment provided.',
-        date: new Date().toISOString()
-    };
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/reviews`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                userId: user?.id,
+                userName: user?.name || 'Customer',
+                orderId: lastOrder?.orderId,
+                rating,
+                text: reviewText
+            })
+        });
 
-    const reviews = getFromStorage(KEYS.REVIEWS, []);
-    reviews.unshift(review);
-    saveToStorage(KEYS.REVIEWS, reviews);
-
-    // Clear last order to prevent re-reviewing
-    localStorage.removeItem(KEYS.LAST_ORDER);
-
-    // Show thank you modal
-    document.getElementById('thankYouModal').classList.add('active');
+        const result = await response.json();
+        if (result.success) {
+            localStorage.removeItem(KEYS.LAST_ORDER);
+            document.getElementById('thankYouModal').classList.add('active');
+        }
+    } catch (error) {
+        showToast('Submission failed', 'error');
+    }
 }
 
 function skipReview() {

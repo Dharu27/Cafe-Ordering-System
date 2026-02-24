@@ -112,7 +112,7 @@
             }
 
             // Handle register form
-            document.getElementById('registerForm').addEventListener('submit', (e) => {
+            document.getElementById('registerForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
 
                 const name = document.getElementById('name').value.trim();
@@ -126,7 +126,7 @@
                     return;
                 }
 
-                const result = registerUser(name, email, password);
+                const result = await registerUser(name, email, password);
 
                 if (result.success) {
                     showToast('Account created successfully! Redirecting...', 'success');

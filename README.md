@@ -1,89 +1,193 @@
 # CaféBliss - Cafe Ordering System
 
-A modern, visually appealing cafe ordering website built with HTML, CSS, and JavaScript.
+A modern, full-stack cafe ordering website built with HTML, CSS, JavaScript, and Node.js.
 
-## 🌟 Features
+---
 
-### Customer Features
-- **User Registration & Login** - Create account and sign in
-- **Browse Menu** - View coffee, cold drinks, and food items with real images
-- **Shopping Cart** - Add items, adjust quantities, remove items
-- **Checkout & Payment** - Simulated payment with card validation
-- **Order Reviews** - Rate and review your order experience
+## 🚀 How to Execute the Project
 
-### Manager Features
-- **Admin Dashboard** - Overview of all business metrics
-- **Order Management** - View and track all orders
-- **User Management** - Edit and delete customer accounts
-- **Review Management** - Monitor customer feedback
+### **Option 1: Client-Side Only (No Installation Required)**
 
-## 🚀 Getting Started
+This method uses localStorage for data storage - perfect for demos and testing.
 
-### Option 1: Open Directly
-Simply open `index.html` in your web browser.
+1. **Navigate to the project folder:**
+   ```
+   C:\Users\dhara\.gemini\antigravity\scratch\cafe-ordering-app
+   ```
 
-### Option 2: Use Live Server
-1. Install VS Code Live Server extension
-2. Right-click `index.html` → "Open with Live Server"
+2. **Double-click `index.html`** to open in browser
+
+3. **OR** use VS Code Live Server:
+   - Open folder in VS Code
+   - Install "Live Server" extension
+   - Right-click `index.html` → "Open with Live Server"
+
+---
+
+### **Option 2: Full-Stack (Client + Server)**
+
+This method runs a Node.js backend server with REST APIs.
+
+#### Prerequisites:
+1. **Install Node.js** from [nodejs.org](https://nodejs.org/)
+   - Download the LTS version
+   - Run the installer
+   - Restart your terminal/VS Code
+
+#### Steps:
+```powershell
+# 1. Navigate to project folder
+cd C:\Users\dhara\.gemini\antigravity\scratch\cafe-ordering-app
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the server
+npm start
+
+# 4. Open browser to:
+# http://localhost:3000
+```
+
+---
 
 ## 📁 Project Structure
 
 ```
 cafe-ordering-app/
-├── index.html          # Home page with menu
-├── login.html          # Customer login
-├── register.html       # Customer registration
-├── cart.html           # Shopping cart
-├── payment.html        # Payment page
-├── review.html         # Order review page
-├── manager-login.html  # Manager login
-├── dashboard.html      # Manager dashboard
-├── css/
-│   ├── style.css       # Main styles
-│   └── dashboard.css   # Dashboard styles
-└── js/
-    ├── data.js         # Menu items & sample data
-    ├── script.js       # Main application logic
-    └── dashboard.js    # Dashboard logic
+├── 📄 Frontend (Client-Side)
+│   ├── index.html          # Home page with menu
+│   ├── login.html          # Customer login
+│   ├── register.html       # Customer registration
+│   ├── cart.html           # Shopping cart
+│   ├── payment.html        # Payment page
+│   ├── review.html         # Order review
+│   ├── manager-login.html  # Manager login
+│   ├── dashboard.html      # Manager dashboard
+│   ├── css/
+│   │   ├── style.css       # Main styles
+│   │   └── dashboard.css   # Dashboard styles
+│   └── js/
+│       ├── data.js         # Menu items & data
+│       ├── script.js       # Main logic
+│       └── dashboard.js    # Dashboard logic
+│
+├── 📄 Backend (Server-Side)
+│   ├── server.js           # Express.js server
+│   ├── package.json        # Node.js dependencies
+│   └── node_modules/       # Installed packages
+│
+└── 📄 Documentation
+    ├── README.md           # This file
+    └── .gitignore          # Git ignore rules
 ```
+
+---
+
+## 🔌 API Endpoints (Server-Side)
+
+When running with Node.js, these REST APIs are available:
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Register new user |
+| POST | `/api/auth/login` | Customer login |
+| POST | `/api/auth/manager-login` | Manager login |
+| GET | `/api/users` | Get all users |
+| PUT | `/api/users/:id` | Update user |
+| DELETE | `/api/users/:id` | Delete user |
+| POST | `/api/orders` | Create order |
+| GET | `/api/orders` | Get all orders |
+| GET | `/api/orders/:orderId` | Get order by ID |
+| POST | `/api/reviews` | Create review |
+| GET | `/api/reviews` | Get all reviews |
+| GET | `/api/stats` | Dashboard statistics |
+| GET | `/api/menu` | Get menu items |
+
+---
 
 ## 🔐 Demo Credentials
 
-### Customer Login
-- **Email:** demo@cafebliss.com
-- **Password:** demo123
+| Role | Email | Password |
+|------|-------|----------|
+| **Customer** | demo@cafebliss.com | demo123 |
+| **Manager** | manager@cafebliss.com | admin123 |
 
-### Manager Login
-- **Email:** manager@cafebliss.com
-- **Password:** admin123
+---
+
+## 🌟 Features
+
+### Customer Features
+- ✅ User Registration & Login
+- ✅ Browse Menu with Real Images
+- ✅ Shopping Cart Management
+- ✅ Checkout & Payment Simulation
+- ✅ Order Reviews & Ratings
+
+### Manager Features
+- ✅ Admin Dashboard
+- ✅ Order Management
+- ✅ User Management (Edit/Delete)
+- ✅ Review Monitoring
+- ✅ Revenue Statistics
+
+---
 
 ## 💻 Technologies Used
 
+### Client-Side
 - HTML5
-- CSS3 (Custom properties, Flexbox, Grid)
+- CSS3 (Flexbox, Grid, Variables)
 - Vanilla JavaScript
-- LocalStorage for data persistence
-- Unsplash for food images
+- LocalStorage API
 
-## 📱 Responsive Design
+### Server-Side
+- Node.js
+- Express.js
+- REST API
+- In-Memory Database (demo)
 
-The website is fully responsive and works on:
-- Desktop computers
-- Tablets
-- Mobile phones
+---
+
+## 📱 Browser Support
+
+- ✅ Chrome
+- ✅ Firefox
+- ✅ Edge
+- ✅ Safari
+
+---
 
 ## 🎨 Design Features
 
 - Dark coffee-themed aesthetic
 - Glassmorphism effects
-- Smooth animations
+- Smooth CSS animations
 - Real food photography
+- Responsive design
 - Premium UI/UX
 
-## 📝 License
+---
 
-This is an academic project created for educational purposes.
+## 📝 For Academic Submission
+
+This project demonstrates:
+1. **Frontend Development** - HTML, CSS, JavaScript
+2. **Backend Development** - Node.js, Express.js
+3. **REST API Design** - CRUD operations
+4. **Database Concepts** - Data modeling
+5. **Authentication** - Login/Register flow
+6. **Responsive Design** - Mobile-friendly
+
+---
 
 ## 👤 Author
 
-Created with ❤️ for learning purposes.
+**Dharu27**  
+Email: dharanisaraa27@gmail.com
+
+---
+
+## 📄 License
+
+This is an academic project created for educational purposes.

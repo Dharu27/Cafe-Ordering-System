@@ -94,12 +94,12 @@
             }
 
             // Handle manager login form
-            document.getElementById('managerLoginForm').addEventListener('submit', (e) => {
+            document.getElementById('managerLoginForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const email = document.getElementById('email').value;
                 const password = document.getElementById('password').value;
 
-                const result = loginManager(email, password);
+                const result = await loginManager(email, password);
 
                 if (result.success) {
                     showToast('Login successful! Redirecting...', 'success');
